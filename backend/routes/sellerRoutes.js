@@ -23,6 +23,8 @@ router.post("/send-otp", async (req, res) => {
 
         await seller.save()
 
+        console.log(`[DEBUG] OTP for ${email}: ${otp}`)
+
         await transporter.sendMail({
             from: process.env.EMAIL_USERNAME,
             to: email,

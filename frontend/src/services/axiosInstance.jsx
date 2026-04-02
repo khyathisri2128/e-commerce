@@ -1,6 +1,9 @@
 import axios from 'axios'
+
+export const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:2000/api"
+
 const instance = axios.create({
-    baseURL:import.meta.env.VITE_API_URL || "http://localhost:2000/api",
+    baseURL: BASE_URL,
     withCredentials:true
 })
 instance.interceptors.request.use((config)=>{
@@ -13,27 +16,31 @@ instance.interceptors.request.use((config)=>{
 })
 
 instance.interceptors.response.use(
-    res=>res,
-    async error=>{
-        const originalRequest= error.config 
-        if(error.response.status==400 && !originalRequest._retry){
-            originalRequest._retry=true 
-            try{
-                await axios.post("http://localhost:2000/api/refresh-token",{},{
-                    withCredentials:true
+    res => res,
+    async error => {
+        const originalRequest = error.config
+        
+        // Retrying on 401 (Standard for Unauthorized/Expired)
+        if (error.response?.status === 401 && !originalRequest._retry) {
+            originalRequest._retry = true
+            try {
+                const { data } = await axios.post(`${BASE_URL}/refresh-token`, {}, {
+                    withCredentials: true
                 })
-                .then((res)=>{
-                    localStorage.setItem("token",res.data.accessToken)
-                    originalRequest.headers.Authorization=`Bearer ${res.data.accessToken}`
-                    return instance(originalRequest)
-                })
-            }
-            catch(err){
+                
+                localStorage.setItem("token", data.accessToken)
+                
+                // Update header and retry
+                originalRequest.headers.Authorization = `Bearer ${data.accessToken}`
+                return instance(originalRequest)
+            } catch (err) {
+                // If refresh fails, sign out
                 localStorage.removeItem("token")
-                window.location.href="/login"
+                window.location.href = "/login"
+                return Promise.reject(err)
             }
         }
-        return Promise(error)
+        return Promise.reject(error)
     }
 )
 

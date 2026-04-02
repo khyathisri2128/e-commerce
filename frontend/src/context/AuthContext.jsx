@@ -7,7 +7,6 @@ export const AuthProvider = ({ children }) => {
     useEffect(() => {
         const storedUser = localStorage.getItem("user")
         const storedToken = localStorage.getItem("token")
-        console.log(storedUser, storedToken)
         if (storedToken && storedUser) {
             setUser(JSON.parse(storedUser))
         }
@@ -26,8 +25,13 @@ export const AuthProvider = ({ children }) => {
         setUser(null)
     }
 
+    function updateUser(nextUser) {
+        setUser(nextUser)
+        localStorage.setItem("user", JSON.stringify(nextUser))
+    }
+
     return (
-        <AuthContext.Provider value={{ user, login, logout, loading }}>
+        <AuthContext.Provider value={{ user, login, logout, updateUser, loading }}>
             {children}
         </AuthContext.Provider>
     )
