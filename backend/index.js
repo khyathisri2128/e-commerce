@@ -16,7 +16,7 @@ require("dotenv").config()
 app.use(express.json())
 app.use(express.urlencoded({extended:true}))
 app.use(cors({
-    origin:["http://localhost:5173","http://localhost:5174","https://e-commerce-website-1-xdi7.onrender.com"],
+    origin:["http://localhost:5173","http://localhost:5174","https://e-commerce-1-utop.onrender.com"],
     credentials:true
 }))
 connectDB(app)
